@@ -210,8 +210,15 @@ _jdk_switch_macos_module() {
   BREW_EXECUTABLE=brew
 
   # extract version code from jdk home directory
+  # supports various vendor naming conventions, e.g.:
+  #   jdk-17.jdk, openjdk-21.jdk, zulu-8.jdk, amazon-corretto-11.jdk, adoptopenjdk-8.jdk
   _jdk_switch_extract_version_code() {
-    basename "${1}" | sed 's/openjdk[-@_]*//g;s/[.]*jdk[-]*//g'
+    local ENTRY_NAME
+    ENTRY_NAME=$(basename "${1}")
+    # strip trailing ".jdk" extension if present
+    ENTRY_NAME=${ENTRY_NAME%.jdk}
+    # extract the first numeric version sequence (e.g. "8", "17", "11.0.2") ignoring any vendor prefix
+    echo "$ENTRY_NAME" | grep -oE '[0-9]+(\.[0-9]+){0,2}' | head -n1
   }
 
   # scan MacOS default jdk directory, remove broken links and create new links for brew installed jdk
@@ -485,4 +492,5 @@ _jdk_switch_validate_config
 unset JDK_STATUS_FILE_PATH
 unfunction _jdk_switch_load_env
 unfunction _jdk_switch_load_by_os
+
 
