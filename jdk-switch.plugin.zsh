@@ -1,8 +1,5 @@
 # shellcheck disable=SC1090,SC2164,SC2143,SC2010
-JDK_SWITCH_SCRIPT_PATH=$(
-  cd "$(dirname "$0")"
-  pwd
-)
+JDK_SWITCH_SCRIPT_PATH=${0:a:h}
 
 _jdk_switch_load_env() {
   JDK_STATUS_FILE_PATH=$JDK_SWITCH_SCRIPT_PATH/status
@@ -100,7 +97,11 @@ _jdk_switch_plugin_update() {
 
 # load different function based on os type
 _jdk_switch_load_by_os() {
-  OSNAME=$(uname -s | tr "[:lower:]" "[:upper:]")
+  case $OSTYPE in
+    darwin*) OSNAME=DARWIN ;;
+    linux*) OSNAME=LINUX ;;
+    *) OSNAME=$(uname -s | tr "[:lower:]" "[:upper:]") ;;
+  esac
   if [[ $OSNAME == DARWIN* ]]; then
     _jdk_switch_macos_module
   elif [[ $OSNAME == LINUX* ]]; then
@@ -485,4 +486,5 @@ _jdk_switch_validate_config
 unset JDK_STATUS_FILE_PATH
 unfunction _jdk_switch_load_env
 unfunction _jdk_switch_load_by_os
+
 
